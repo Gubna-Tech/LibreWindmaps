@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="en" data-theme="graphite" data-tone="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LibreWindmaps</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/labels.js"></script>
+    <script defer src="/geography.js"></script>
+    <script defer src="/app.js"></script>
+    <script defer src="/advanced.js"></script>
+  </head>
+  <body>
+    <header id="appheader">
+      <div class="brand">
+        <img src="/logo.png" alt="" width="58" height="58" />
+        <div>
+          <h1>LibreWindmaps</h1>
+          <span class="brandversion">v{{VERSION}}</span>
+        </div>
+      </div>
+      <div id="headerStatus" class="headerStatus" aria-live="polite">
+        <span class="statusDot" aria-hidden="true"></span>
+        <div>
+          <strong id="liveState">Waiting for data</strong
+          ><span id="headerStatusDetail">Connecting to local server</span>
+        </div>
+      </div>
+      <div class="headstatus">
+        <span id="nowClock" class="headerClock">Current time –</span
+        ><button
+          id="latestHeader"
+          title="Return to the latest available hour"
+          hidden
+        >
+          Return to live</button
+        ><button id="updateNotice" class="attention" hidden>
+          Update available</button
+        ><button id="refresh" title="Check NOAA for new data">
+          <span aria-hidden="true">↻</span>
+          <span class="wideLabel">Refresh</span>
+        </button>
+      </div>
+    </header>
+    <div id="work">
+      <nav id="rail" aria-label="Workspace navigation">
+        <div class="navmain">
+          <button data-page="live" aria-pressed="true" title="Live wind map">
+            <span class="navicon navwind" aria-hidden="true">≋</span
+            ><span>Live Map</span>
+          </button>
+          <button
+            data-page="overview"
+            aria-pressed="false"
+            title="Conditions at your places"
+          >
+            <span class="navicon" aria-hidden="true">◈</span
+            ><span>My Wind</span>
+          </button>
+          <button
+            data-page="history"
+            aria-pressed="false"
+            title="History, comparisons and climatology"
+          >
+            <span class="navicon" aria-hidden="true">◷</span
+            ><span>Explore</span>
+          </button>
+          <button
+            data-page="planner"
+            aria-pressed="false"
+            title="Plan activities using wind preferences"
+          >
+            <span class="navicon" aria-hidden="true">⌁</span
+            ><span>Planner</span>
+          </button>
+          <button
+            data-page="locations"
+            aria-pressed="false"
+            title="Find and save locations"
+          >
+            <span class="navicon" aria-hidden="true">⌖</span><span>Places</span>
+          </button>
+          <button
+            data-page="display"
+            aria-pressed="false"
+            title="Display and dashboard modes"
+          >
+            <span class="navicon" aria-hidden="true">▣</span
+            ><span>Display</span>
+          </button>
+        </div>
+        <div class="navutilities">
+          <button
+            data-page="settings"
+            id="gear"
+            aria-pressed="false"
+            title="Settings and About"
+          >
+            <span class="navicon" aria-hidden="true">⚙</span
+            ><span>Settings</span>
+          </button>
+          <button id="exit" title="Close LibreWindmaps">
+            <span class="navicon" aria-hidden="true">⏻</span><span>Close</span>
+          </button>
+        </div>
+      </nav>
+      <div id="workspaceShell">
+        <nav id="exploreTabs" hidden aria-label="Explore wind">
+          <button data-explore="history">History</button
+          ><button data-explore="compare">Compare places</button
+          ><button data-explore="climate">Climate &amp; wind rose</button
+          ><button data-explore="dates">Compare dates</button>
+        </nav>
+        <div id="content">
+          <aside id="context" hidden>
+            <section id="overview" hidden>
+              <div class="sectionhead">
+                <div>
+                  <h2>My Wind</h2>
+                  <p>Conditions for the hour displayed on the map.</p>
+                </div>
+                <button
+                  class="quiet panelclose"
+                  data-dismiss="1"
+                  aria-label="Close My Wind"
+                >
+                  ×
+                </button>
+              </div>
+              <div id="overviewTime" class="paneltime"></div>
+              <div id="homeCard" class="block heroCard"></div>
+              <div class="block" id="outlookBlock" hidden>
+                <div class="sectionline">
+                  <h3>Home forecast</h3>
+                  <button id="outlookRefresh" class="quiet">Load</button>
+                </div>
+                <div id="outlookRows"></div>
+                <p id="outlookStatus" role="status"></p>
+              </div>
+              <div class="block">
+                <div class="sectionline">
+                  <h3>Saved places</h3>
+                  <button id="managePlaces" class="quiet">Manage</button>
+                </div>
+                <div id="favoriteCards"></div>
+              </div>
+              <div class="block">
+                <h3>City conditions</h3>
+                <div class="buttonrow">
+                  <select id="rankBy" aria-label="Rank cities by">
+                    <option value="wind">Strongest wind</option>
+                    <option value="gust">Strongest gusts</option>
+                    <option value="calm">Calmest wind</option></select
+                  ><button id="rankAll">Browse all</button>
+                </div>
+                <div id="rankCards"></div>
+                <p>
+                  Ranked among the built-in cities, not all model grid points.
+                </p>
+              </div>
+            </section>
+            <section id="compare" hidden>
+              <div class="sectionhead">
+                <div>
+                  <h2>Compare wind</h2>
+                  <p>
+                    Compare up to three places across one date or the latest 48
+                    model hours.
+                  </p>
+                </div>
+                <button
+                  class="quiet panelclose"
+                  data-dismiss="1"
+                  aria-label="Close comparison"
+                >
+                  ×
+                </button>
+              </div>
+              <div class="block">
+                <h3>Locations</h3>
+                <div id="compareSelectors"></div>
+                <label
+                  >Time range<select id="compareRange">
+                    <option value="live">Latest 48 model hours</option>
+                    <option value="day">Specific UTC date</option>
+                  </select></label
+                ><label id="compareDateLabel" hidden
+                  >Date (UTC)<input
+                    id="compareDate"
+                    type="date"
+                    min="2014-07-30" /></label
+                ><label
+                  >Measure<select id="compareMetric">
+                    <option value="wind">Sustained wind</option>
+                    <option value="gust">Peak gust</option>
+                  </select></label
+                ><button id="compareRun" class="primary full">Compare</button>
+              </div>
+              <div class="block">
+                <h3>At the displayed map hour</h3>
+                <div id="compareCurrent"></div>
+              </div>
+              <div class="block">
+                <h3>Hourly comparison</h3>
+                <div id="compareLegend"></div>
+                <canvas
+                  id="compareChart"
+                  aria-label="Wind comparison time series"
+                ></canvas>
+                <div id="compareHover" class="note" aria-live="polite"></div>
+                <p>
+                  Dashed segments represent forecast hours. Gaps are unavailable
+                  hours or missing values.
+                </p>
+                <div id="compareSummary"></div>
+                <p id="compareStatus" role="status"></p>
+                <button id="compareExport" class="full" disabled>
+                  Export hourly CSV
+                </button>
+              </div>
+              <button id="compareHistory" class="full">
+                Get more historical data
+              </button>
+            </section>
+            <section id="history" hidden>
+              <div class="sectionhead">
+                <div>
+                  <h2>Wind history</h2>
+                  <p>Review the conditions at an exact hour.</p>
+                </div>
+                <button
+                  class="quiet panelclose"
+                  data-dismiss="1"
+                  aria-label="Close history"
+                >
+                  ×
+                </button>
+              </div>
+              <div class="block">
+                <h3>Choose a date</h3>
+                <label
+                  >Month / year (UTC)<input
+                    id="historyMonth"
+                    type="month"
+                    min="2014-07"
+                /></label>
+                <div class="buttonrow">
+                  <button id="previousMonth" aria-label="Previous month">
+                    ‹ Month</button
+                  ><button id="followingMonth" aria-label="Next month">
+                    Month ›
+                  </button>
+                </div>
+                <div
+                  id="calendar"
+                  aria-label="Calendar of available UTC dates"
+                ></div>
+                <div class="calendarKey">
+                  <span></span> Stored hours
+                  <span class="unavailable"></span> Not downloaded
+                </div>
+                <label
+                  >Stored days in month<select id="storedDay"></select
+                ></label>
+                <label
+                  >Date (UTC)<input
+                    id="historyDate"
+                    type="date"
+                    min="2014-07-30"
+                /></label>
+                <div class="buttonrow">
+                  <button id="yesterday">Yesterday</button
+                  ><button id="today">Today</button>
+                </div>
+                <div class="buttonrow">
+                  <button id="prevDay">‹ Previous day</button
+                  ><button id="nextDay">Next day ›</button>
+                </div>
+              </div>
+              <div class="block">
+                <h3>Choose an hour</h3>
+                <label
+                  >Valid time (UTC)<select id="requestHour"></select
+                ></label>
+                <button id="requestHistory" class="primary full">
+                  View hour
+                </button>
+                <button id="fetchDay" class="full">
+                  Fetch missing hours for this day</button
+                ><button id="cancelArchive" class="full" hidden>
+                  Cancel after current hour
+                </button>
+                <p>
+                  Fetching a day downloads up to 24 separate model hours. Hours
+                  appear as they finish.
+                </p>
+                <p id="historyStatus" class="feedback" aria-live="polite"></p>
+                <div id="archiveRange" class="note">
+                  Loading snapshot directory…
+                </div>
+                <p>
+                  Older hours are downloaded from NOAA's public HRRR archive
+                  (since July 30, 2014, where available). Requested snapshots
+                  are kept locally.
+                </p>
+              </div>
+              <button id="returnLive" class="full">Return to live wind</button>
+            </section>
+            <section id="locations" hidden>
+              <div class="sectionhead">
+                <div>
+                  <h2 id="locationsTitle">Places</h2>
+                  <p id="locationsSubtitle">
+                    Find and save the locations you care about.
+                  </p>
+                </div>
+                <button
+                  class="quiet panelclose"
+                  data-dismiss="1"
+                  aria-label="Close locations"
+                >
+                  ×
+                </button>
+              </div>
+              <div id="placesFinderHost">
+                <div id="placeFlow">
+                  <div class="block finderBlock">
+                    <div
+                      id="intentTabs"
+                      class="intentTabs"
+                      role="group"
+                      aria-label="Location type"
+                    >
+                      <button
+                        type="button"
+                        id="intentPlace"
+                        aria-pressed="true"
+                      >
+                        Personal place</button
+                      ><button
+                        type="button"
+                        id="intentHome"
+                        aria-pressed="false"
+                      >
+                        Home location
+                      </button>
+                    </div>
+                    <h3 id="finderTitle">Find a place</h3>
+                    <form id="locationSearchForm">
+                      <label for="citySearch">Address, ZIP code or city</label>
+                      <div class="searchInputGroup">
+                        <input
+                          id="citySearch"
+                          type="search"
+                          maxlength="240"
+                          placeholder="e.g. 60601 or 123 Main St…"
+                          autocomplete="off"
+                          spellcheck="false"
+                        /><button
+                          id="searchPlace"
+                          class="primary"
+                          type="submit"
+                        >
+                          Search
+                        </button>
+                      </div>
+                    </form>
+                    <div class="finderActions">
+                      <button id="deviceLocation" type="button">
+                        Use my location</button
+                      ><button id="pickPlace" type="button">Pick on map</button
+                      ><button id="manualLocation" type="button">
+                        Coordinates
+                      </button>
+                    </div>
+                    <p id="searchStatus" class="feedback" role="status"></p>
+                    <div
+                      id="cityList"
+                      class="locationlist"
+                      hidden
+                      aria-label="Matching places"
+                    ></div>
+                    <p class="finderPrivacy">
+                      ZIP/city search stays local. Full addresses are sent to
+                      the US Census geocoder only when you press Search.
+                    </p>
+                  </div>
+                  <div class="block" id="placeEditor" hidden>
+                    <h3 id="placeFormTitle">Confirm location</h3>
+                    <div id="selectedPlace" class="selectedPlace" hidden>
+                      <strong id="selectedPlaceName"></strong
+                      ><span id="selectedPlaceDetail"></span
+                      ><button id="changeSelection" type="button" class="quiet">
+                        Change location
+                      </button>
+                    </div>
+                    <form id="locationForm">
+                      <details id="customizePlace">
+                        <summary>Customize map label and marker</summary>
+                        <label id="placeNameLabel"
+                          >Map label<input
+                            id="placeName"
+                            maxlength="60"
+                            required
+                            placeholder="Home, favorite park…" /></label
+                        ><label
+                          >Map marker<select id="placeIcon"></select
+                        ></label>
+                        <div class="markerpicker">
+                          <canvas
+                            id="placeMarkerPreview"
+                            width="44"
+                            height="44"
+                            aria-label="Marker preview"
+                          ></canvas
+                          ><button type="button" id="randomPlaceIcon">
+                            Random icon
+                          </button>
+                        </div>
+                        <div class="markerColorEditor">
+                          <strong>Marker color</strong>
+                          <div
+                            id="markerColors"
+                            role="group"
+                            aria-label="Marker color presets"
+                          ></div>
+                          <div class="customColor">
+                            <label for="customMarkerColor">Custom color</label
+                            ><input
+                              id="customMarkerColor"
+                              type="color"
+                              value="#ffcf74"
+                            /><output id="markerColorName"
+                              >Theme default</output
+                            >
+                          </div>
+                        </div>
+                      </details>
+                      <details id="coordinateDetails">
+                        <summary>Location coordinates</summary>
+                        <div class="coordinateFields">
+                          <label
+                            >Latitude<input
+                              id="placeLat"
+                              type="number"
+                              min="24"
+                              max="50"
+                              step="any"
+                              required
+                              placeholder="36.16" /></label
+                          ><label
+                            >Longitude<input
+                              id="placeLon"
+                              type="number"
+                              min="-125"
+                              max="-66"
+                              step="any"
+                              required
+                              placeholder="-86.78"
+                          /></label>
+                        </div>
+                      </details>
+                      <label id="preserveHomeLabel" class="toggle" hidden
+                        >Keep previous home as a personal place<input
+                          id="preserveHome"
+                          type="checkbox"
+                          checked
+                      /></label>
+                      <button class="primary full" type="submit" id="addPlace">
+                        Save place
+                      </button>
+                      <button type="submit" id="setHomePlace" class="full">
+                        Save as home instead
+                      </button>
+                      <button type="button" id="cancelEdit" class="full" hidden>
+                        Back to search
+                      </button>
+                    </form>
+                  </div>
+                  <p
+                    id="placeStatus"
+                    class="feedback saveFeedback"
+                    role="status"
+                  ></p>
+                </div>
+              </div>
+              <div class="block" id="savedPlacesBlock">
+                <div class="sectionline">
+                  <h3>Saved places</h3>
+                  <span id="savedPlaceCount" class="note"></span>
+                </div>
+                <div id="savedList" class="locationlist"></div>
+                <p>Stored in this browser, with your other preferences.</p>
+              </div>
+            </section>
+            <section id="settings" hidden>
+              <div class="sectionhead">
+                <div>
+                  <h2>Settings</h2>
+                  <p>Configure your wind map.</p>
+                </div>
+                <button
+                  class="quiet panelclose"
+                  data-dismiss="1"
+                  aria-label="Close settings"
+                >
+                  ×
+                </button>
+              </div>
+              <label id="settingsCategoryWrap"
+                >Settings category<select id="settingsCategory">
+                  <option value="appearance">Appearance</option>
+                  <option value="placesSettings">Home &amp; places</option>
+                  <option value="dataSettings">Data</option>
+                  <option value="collectSettings">Collection</option>
+                  <option value="storageSettings">Storage</option>
+                  <option value="updates">Updates</option>
+                  <option value="about">About</option>
+                </select></label
+              >
+              <nav class="settingtabs" aria-label="Settings categories">
+                <button data-setting="appearance" aria-pressed="true">
+                  Appearance</button
+                ><button data-setting="placesSettings" aria-pressed="false">
+                  Home &amp; places</button
+                ><button data-setting="dataSettings" aria-pressed="false">
+                  Data</button
+                ><button data-setting="collectSettings" aria-pressed="false">
+                  Collection</button
+                ><button data-setting="storageSettings" aria-pressed="false">
+                  Storage</button
+                ><button data-setting="updates" aria-pressed="false">
+                  Updates</button
+                ><button data-setting="about" aria-pressed="false">
+                  About
+                </button>
+              </nav>
+              <div class="block settingsbody" id="appearance">
+                <h3>Map appearance</h3>
+                <div class="sectionline">
+                  <h3>Color theme</h3>
+                  <span id="activeThemeName" class="note"></span>
+                </div>
+                <div id="themeSwatches" aria-label="Choose a color theme"></div>
+                <label
+                  >Flow colors<select id="flowColors">
+                    <option value="spectrum">Wind speed spectrum</option>
+                    <option value="classic">Classic monochrome</option>
+                  </select></label
+                >
+                <label
+                  >Speed map palette<select id="palette">
+                    <option value="weather">Weather spectrum</option>
+                    <option value="ocean">Ocean gradient</option>
+                    <option value="accessible">Blue / orange</option>
+                  </select></label
+                >
+                <label
+                  >Wind speed units<select id="units">
+                    <option value="mph">Miles per hour</option>
+                    <option value="kmh">Kilometers per hour</option>
+                    <option value="kt">Knots</option>
+                  </select></label
+                >
+                <label
+                  >Display time<select id="timezone">
+                    <option value="local">Local time</option>
+                    <option value="UTC">UTC</option>
+                  </select></label
+                >
+                <h3>Map performance</h3>
+                <label
+                  >Rendering quality<select id="performance">
+                    <option value="auto">Automatic · balanced</option>
+                    <option value="economy">Economy · lower CPU use</option>
+                    <option value="quality">Quality · more detail</option>
+                  </select></label
+                >
+                <p>
+                  Rendering quality changes animation density and sampling, not
+                  the wind data or visible-area statistics.
+                </p>
+                <h3>Wind particles</h3>
+                <label
+                  >Density <output id="densityValue"></output
+                  ><input
+                    type="range"
+                    id="density"
+                    min="0.3"
+                    max="2.5"
+                    step="0.1"
+                /></label>
+                <label
+                  >Speed <output id="paceValue"></output
+                  ><input type="range" id="pace" min="0.3" max="2.5" step="0.1"
+                /></label>
+                <label
+                  >Trail length <output id="trailValue"></output
+                  ><input
+                    type="range"
+                    id="trail"
+                    min="0.3"
+                    max="2.5"
+                    step="0.1"
+                /></label>
+                <label class="toggle"
+                  >Animate wind<input type="checkbox" id="animate" /></label
+                ><label class="toggle"
+                  ><span>Calm close-up flow</span
+                  ><input type="checkbox" id="calmZoom"
+                /></label>
+                <p>
+                  Automatically shorten and reduce wind trails as you zoom in.
+                  Wind values and colors are unchanged.
+                </p>
+                <h3>Map labels</h3>
+                <label
+                  >City detail<select id="cityDetail">
+                    <option value="auto">Automatic</option>
+                    <option value="sparse">Sparse</option>
+                    <option value="detailed">Detailed</option>
+                    <option value="off">Off</option>
+                  </select></label
+                >
+                <p>
+                  More towns appear as you zoom in. City labels avoid
+                  overlapping; saved places have priority.
+                </p>
+                <label class="toggle"
+                  >City names<input type="checkbox" id="cities"
+                /></label>
+                <label class="toggle"
+                  >City wind speeds<input type="checkbox" id="citywind"
+                /></label>
+                <label class="toggle"
+                  >Other saved places<input type="checkbox" id="showSaved"
+                /></label>
+                <button id="resetPrefs" class="full">
+                  Restore display defaults
+                </button>
+              </div>
+              <div class="block settingsbody" id="placesSettings" hidden>
+                <div class="homeSettingsOverview">
+                  <h3>Home location</h3>
+                  <p id="homeSettingsStatus">No home selected.</p>
+                  <div class="homeSettingsActions">
+                    <button id="editCurrentHome" hidden>
+                      Edit name or marker</button
+                    ><button id="clearHome" hidden>Remove home</button>
+                  </div>
+                </div>
+                <div id="settingsFinderHost"></div>
+                <h3>Personal points of interest</h3>
+                <p id="placeCount"></p>
+                <button id="managePersonalPlaces" class="full">
+                  Manage saved places
+                </button>
+                <p>
+                  Your home location appears whenever it is within the map view,
+                  even if other saved places are hidden.
+                </p>
+              </div>
+              <div class="block settingsbody" id="dataSettings" hidden>
+                <h3>Weather model</h3>
+                <p id="status" role="status">Connecting…</p>
+                <p id="cacheStats"></p>
+                <button id="forecast" class="primary full">
+                  Load forecast
+                </button>
+                <h3>Move your preferences</h3>
+                <div class="buttonrow">
+                  <button id="exportPrefs">Export</button
+                  ><button id="importPrefs">Import</button>
+                </div>
+                <input
+                  id="prefFile"
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                />
+                <p id="prefStatus" role="status"></p>
+                <p>
+                  Back up saved places, home, and display settings. Cached model
+                  data stays on disk.
+                </p>
+                <h3>Map utilities</h3>
+                <button id="unzoom" class="full">Reset map view</button
+                ><button id="save" class="full">Save map as PNG</button
+                ><button id="full" class="full">Full screen</button
+                ><button id="hide" class="full">Hide controls (H)</button>
+                <p>
+                  Model data is stored on this device. Source: NOAA HRRR, 10 m
+                  above ground.
+                </p>
+              </div>
+              <div class="block settingsbody" id="collectSettings" hidden>
+                <h3>Automatic collection</h3>
+                <p>Changes apply on the host and persist between restarts.</p>
+                <label class="toggle"
+                  >Automatically check live data<input
+                    id="collectAuto"
+                    type="checkbox"
+                /></label>
+                <label
+                  >Rolling retention (days)<input
+                    id="collectKeep"
+                    type="number"
+                    min="1"
+                    max="3650"
+                    step="1"
+                /></label>
+                <label
+                  >Recent backfill (hours)<input
+                    id="collectBackfill"
+                    type="number"
+                    min="0"
+                    max="168"
+                    step="1"
+                /></label>
+                <label class="toggle"
+                  >Preserve expired rolling data in archive<input
+                    id="collectPreserve"
+                    type="checkbox"
+                /></label>
+                <label class="toggle"
+                  >Automatically fetch forecasts<input
+                    id="collectForecast"
+                    type="checkbox"
+                /></label>
+                <label
+                  >Forecast hours<input
+                    id="collectAhead"
+                    type="number"
+                    min="1"
+                    max="18"
+                /></label>
+                <h3>Daily historical schedule (UTC)</h3>
+                <label class="toggle"
+                  >Enable scheduled archive downloads<input
+                    id="scheduleEnable"
+                    type="checkbox"
+                /></label>
+                <label
+                  >First date<input
+                    id="scheduleStart"
+                    type="date"
+                    min="2014-07-30" /></label
+                ><label
+                  >Last date<input
+                    id="scheduleEnd"
+                    type="date"
+                    min="2014-07-30"
+                /></label>
+                <label
+                  >Start time (UTC hour)<input
+                    id="scheduleTime"
+                    type="number"
+                    min="0"
+                    max="23"
+                /></label>
+                <label
+                  >Maximum hours processed per day<input
+                    id="scheduleBatch"
+                    type="number"
+                    min="1"
+                    max="168"
+                /></label>
+                <p id="scheduleProgress" role="status"></p>
+                <button id="collectionSave" class="primary full">
+                  Save collection settings
+                </button>
+                <div class="buttonrow">
+                  <button id="scheduleRun">Run today's batch now</button
+                  ><button id="scheduleReset">Restart range</button>
+                </div>
+                <p id="collectionStatus" role="status"></p>
+                <p>
+                  Downloads run while the server is on. Past failures are
+                  counted; restart the range to retry unavailable hours.
+                  Lowering retention can remove rolling files unless
+                  preservation is enabled.
+                </p>
+              </div>
+              <div class="block settingsbody" id="storageSettings" hidden>
+                <h3>Data storage</h3>
+                <div id="storageInventory"></div>
+                <button id="storageRefresh" class="full">
+                  Refresh storage information</button
+                ><button id="storagePrune" class="full">
+                  Apply rolling retention now</button
+                ><button id="storageCache" class="full">
+                  Clear derived analysis cache
+                </button>
+                <h3>Delete archived snapshots</h3>
+                <label
+                  >First date (UTC)<input
+                    id="deleteStart"
+                    type="date"
+                    min="2014-07-30" /></label
+                ><label
+                  >Last date (UTC)<input
+                    id="deleteEnd"
+                    type="date"
+                    min="2014-07-30" /></label
+                ><button id="deletePreview" class="full">
+                  Preview archive deletion
+                </button>
+                <p id="deleteResult" role="status"></p>
+                <button id="deleteArchive" class="danger full" disabled>
+                  Delete selected archive files
+                </button>
+                <p>
+                  Only archive copies in the chosen UTC date range are removed.
+                  Export preferences and back up the data directory before
+                  deleting files.
+                </p>
+                <p id="storageStatus" role="status"></p>
+              </div>
+              <div class="block settingsbody" id="updates" hidden>
+                <h3>Software updates</h3>
+                <p>Installed version <strong>{{VERSION}}</strong></p>
+                <label class="toggle"
+                  >Automatically check<input id="autoUpdate" type="checkbox"
+                /></label>
+                <button id="checkUpdate" class="primary full">
+                  Check for updates
+                </button>
+                <p id="updateStatus" class="feedback" role="status">
+                  Not checked yet
+                </p>
+                <a
+                  id="releaseLink"
+                  class="linkbutton"
+                  href="https://github.com/Gubna-Tech/LibreWindmaps/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open GitHub releases ↗</a
+                ><a
+                  id="downloadRelease"
+                  class="linkbutton"
+                  hidden
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Download release package ↗</a
+                >
+                <p>
+                  Download a release and stop LibreWindmaps. Use the included
+                  Manage utility to install or update from a local ZIP with a
+                  rollback backup. Alternatively replace the application files
+                  together. Keep your data directory unchanged.
+                </p>
+              </div>
+              <div class="block settingsbody" id="about" hidden>
+                <div class="aboutbrand">
+                  <img src="/logo.png" width="60" height="60" alt="" />
+                  <div>
+                    <h3>LibreWindmaps</h3>
+                    <p>Version {{VERSION}} · MIT license</p>
+                  </div>
+                </div>
+                <p>
+                  Free, self-hosted exploration of wind across the contiguous
+                  United States.
+                </p>
+                <h3>Libre projects</h3>
+                <a
+                  class="linkbutton"
+                  href="https://github.com/Gubna-Tech/LibreWindmaps"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >LibreWindmaps ↗</a
+                ><a
+                  class="linkbutton"
+                  href="https://github.com/Gubna-Tech/LibreHeatmaps"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >LibreHeatmaps ↗</a
+                ><a
+                  class="linkbutton"
+                  href="https://github.com/Gubna-Tech/LibreDisplay"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >LibreDisplay ↗</a
+                >
+                <h3>Data and credits</h3>
+                <p>
+                  NOAA HRRR via NOMADS and the
+                  <a
+                    href="https://registry.opendata.aws/noaa-hrrr-pds/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >public HRRR archive</a
+                  >. State outlines: 2025 US Census cartographic boundaries
+                  (1:500,000). Zoom-dependent city labels use Census place and
+                  selected town geography, ranked by
+                  <a
+                    href="https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >2025 population estimates</a
+                  >
+                  and
+                  <a
+                    href="https://www.census.gov/programs-surveys/acs/data/summary-file.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >2024 ACS 5-year population</a
+                  >
+                  where needed. Local location lookup:
+                  <a
+                    href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >2025 Census Gazetteer</a
+                  >
+                  (places, county subdivisions and ZIP Code Tabulation Areas).
+                  ZIP areas are approximate and not every postal ZIP has a
+                  Census area. Inspired by the
+                  <a
+                    href="http://hint.fm/wind/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Wind Map</a
+                  >.
+                </p>
+                <p>
+                  Scientific model estimates, not direct measurements. Not for
+                  safety-critical decisions.
+                </p>
+              </div>
+            </section>
+            <section id="inspect" hidden aria-live="polite">
+              <div class="sectionhead">
+                <div>
+                  <h2 id="where">Wind at location</h2>
+                  <p id="pointCoords"></p>
+                </div>
+                <button
+                  class="quiet panelclose"
+                  id="close"
+                  aria-label="Close inspection"
+                >
+                  ×
+                </button>
+              </div>
+              <div class="block">
+                <div id="spd"></div>
+                <div id="sub"></div>
+                <canvas id="rose" aria-label="Wind direction compass"></canvas>
+                <h3>Wind over available hours</h3>
+                <canvas
+                  id="chart"
+                  aria-label="Hourly wind and gust chart"
+                ></canvas>
+                <p id="pointChartStatus" role="status"></p>
+                <div id="pointChartLegend" class="chartKey" hidden>
+                  <span><i></i> Sustained wind</span
+                  ><span><i class="dash"></i> Gusts</span>
+                </div>
+                <div class="buttonrow">
+                  <button id="savePoint">Save place</button
+                  ><button id="pointCompare">Compare</button>
+                </div>
+              </div>
+            </section>
+          </aside>
+          <main id="advancedWorkspace" hidden>
+            <section id="climatePage" class="widepage" hidden>
+              <div class="widehead">
+                <div>
+                  <h2>Wind climate</h2>
+                  <p>Analyze the model hours stored on this device.</p>
+                </div>
+                <div class="wideactions">
+                  <button id="climateHistory">Browse archive</button
+                  ><button id="climateCollection">Schedule downloads</button>
+                </div>
+              </div>
+              <nav class="studytabs" aria-label="Climate views">
+                <button id="climateTab" aria-pressed="true">
+                  Climate trends &amp; wind rose</button
+                ><button id="datesTab" aria-pressed="false">
+                  Compare dates
+                </button>
+              </nav>
+              <div id="climateView">
+                <div class="widecard filterbar">
+                  <label>Location<select id="climatePlace"></select></label
+                  ><label
+                    >First date (UTC)<input
+                      id="climateStart"
+                      type="date"
+                      min="2014-07-30" /></label
+                  ><label
+                    >Last date (UTC)<input
+                      id="climateEnd"
+                      type="date"
+                      min="2014-07-30" /></label
+                  ><label
+                    >Group by<select id="climateGroup">
+                      <option value="month">Month</option>
+                      <option value="season">Season (DJF/MAM/JJA/SON)</option>
+                      <option value="year">Year</option>
+                    </select></label
+                  ><button id="climateRun" class="primary">Analyze</button
+                  ><button id="climateCancel" hidden>Cancel</button>
+                </div>
+                <div class="wideactions">
+                  <button id="climate30">Last 30 days</button
+                  ><button id="climate365">Last 12 months</button
+                  ><button id="climateAll">All stored dates</button
+                  ><button id="climateExport" disabled>
+                    Export statistics CSV</button
+                  ><button id="roseExport" disabled>
+                    Export wind rose CSV
+                  </button>
+                </div>
+                <div
+                  id="climateStatus"
+                  class="widefeedback"
+                  role="status"
+                ></div>
+                <progress
+                  id="climateProgress"
+                  max="1"
+                  value="0"
+                  hidden
+                ></progress>
+                <div id="climateResults" hidden>
+                  <div id="climateMetrics" class="metricgrid"></div>
+                  <div class="analysisgrid">
+                    <article class="widecard chartcard">
+                      <div class="sectionline">
+                        <h3>Wind trends</h3>
+                        <select id="climateMeasure" aria-label="Trend measure">
+                          <option value="mean">Average wind</option>
+                          <option value="peak">Maximum wind</option>
+                          <option value="gust_mean">Average gust</option>
+                          <option value="gust_peak">Maximum gust</option>
+                          <option value="coverage">Valid-hour coverage</option>
+                        </select>
+                      </div>
+                      <canvas
+                        id="climateChart"
+                        aria-label="Climate trend chart"
+                      ></canvas>
+                      <p id="climateChartTip" class="note" role="status"></p>
+                      <p>
+                        Periods with unavailable values have gaps. Coverage is
+                        based on requested past UTC hours.
+                      </p>
+                    </article>
+                    <article class="widecard chartcard">
+                      <h3>Wind rose</h3>
+                      <canvas
+                        id="climateRose"
+                        aria-label="Polar wind-direction frequency chart"
+                      ></canvas>
+                      <div id="roseLegend" class="chartlegend"></div>
+                      <p id="roseInfo" class="note"></p>
+                      <p>
+                        Direction is where the wind comes from. Calm hours are
+                        reported separately; radial frequency uses all valid
+                        wind samples.
+                      </p>
+                    </article>
+                  </div>
+                  <article class="widecard">
+                    <h3>Period statistics</h3>
+                    <div class="tablewrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Period</th>
+                            <th>Valid / expected</th>
+                            <th>Coverage</th>
+                            <th>Avg wind</th>
+                            <th>Peak wind</th>
+                            <th>Avg gust</th>
+                            <th>Peak gust</th>
+                            <th>Gust hours</th>
+                          </tr>
+                        </thead>
+                        <tbody id="climateTable"></tbody>
+                      </table>
+                    </div>
+                  </article>
+                </div>
+              </div>
+              <div id="datesView" hidden>
+                <div class="widecard filterbar">
+                  <label>Location<select id="datesPlace"></select></label
+                  ><label
+                    >Date A (UTC)<input
+                      id="dateA"
+                      type="date"
+                      min="2014-07-30" /></label
+                  ><label
+                    >Date B (UTC)<input
+                      id="dateB"
+                      type="date"
+                      min="2014-07-30" /></label
+                  ><label
+                    >Metric<select id="dateMeasure">
+                      <option value="wind">Sustained wind</option>
+                      <option value="gust">Gusts</option>
+                    </select></label
+                  ><button id="datesRun" class="primary">Compare dates</button
+                  ><button id="datesExport" disabled>Export CSV</button>
+                </div>
+                <p id="datesStatus" role="status" class="widefeedback"></p>
+                <div id="datesMetrics" class="metricgrid"></div>
+                <article class="widecard chartcard">
+                  <h3>Hour-of-day comparison (UTC)</h3>
+                  <div id="datesLegend" class="chartlegend"></div>
+                  <canvas
+                    id="datesChart"
+                    aria-label="Wind comparison across two dates"
+                  ></canvas>
+                  <p>
+                    Each date uses the same UTC hour axis. Gaps represent
+                    unavailable samples.
+                  </p>
+                </article>
+                <article class="widecard">
+                  <h3>Hourly values</h3>
+                  <div class="tablewrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Hour UTC</th>
+                          <th>Date A</th>
+                          <th>Date B</th>
+                          <th>B − A</th>
+                          <th>View A</th>
+                          <th>View B</th>
+                        </tr>
+                      </thead>
+                      <tbody id="datesTable"></tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+            </section>
+            <section id="plannerPage" class="widepage" hidden>
+              <div class="widehead plannerHead">
+                <div>
+                  <h2>Activity planner</h2>
+                  <p>
+                    Find a suitable time to get outside, based on your wind
+                    preferences.
+                  </p>
+                </div>
+              </div>
+              <div class="plannerLayout">
+                <div class="plannerControls">
+                  <article class="widecard plannerSetup">
+                    <h3>1. Where and what?</h3>
+                    <div class="plannerPlaceHeading">
+                      <label for="plannerPlace">Location</label
+                      ><button
+                        type="button"
+                        id="plannerHome"
+                        class="plannerUseHome"
+                      >
+                        Use my home
+                      </button>
+                    </div>
+                    <select id="plannerPlace"></select>
+                    <label
+                      >Activity<select id="plannerPreset">
+                        <option value="cycle">Cycling</option>
+                        <option value="run">Running</option>
+                        <option value="outside">Outdoor activities</option>
+                        <option value="custom">Custom preferences</option>
+                      </select></label
+                    >
+                    <p id="plannerPresetHelp">
+                      Cycling starts with lighter wind preferences. You can
+                      change the limits below.
+                    </p>
+                    <div class="plannerRule"></div>
+                    <h3>2. Set your wind preferences</h3>
+                    <label
+                      >Minimum matching hours<select id="plannerDuration">
+                        <option value="1">1 hour</option>
+                        <option value="2">2 consecutive hours</option>
+                        <option value="3">3 consecutive hours</option>
+                        <option value="4">4 consecutive hours</option>
+                      </select></label
+                    >
+                    <div class="plannerFields">
+                      <label
+                        ><span id="plannerWindLabel">Maximum wind</span
+                        ><input
+                          id="plannerWind"
+                          type="number"
+                          min="0"
+                          step="any"
+                      /></label>
+                      <label
+                        ><span id="plannerGustLabel">Maximum gust</span
+                        ><input
+                          id="plannerGust"
+                          type="number"
+                          min="0"
+                          step="any"
+                      /></label>
+                    </div>
+                    <p>
+                      Wind is the sustained speed; gusts are shorter bursts.
+                      Lower limits show calmer hours.
+                    </p>
+                    <button
+                      type="button"
+                      id="plannerRun"
+                      class="primary plannerRun"
+                    >
+                      Find wind windows
+                    </button>
+                    <details id="plannerAdvanced">
+                      <summary>Optional: travel direction and headwind</summary>
+                      <p>
+                        For one direction of travel, such as an outbound bike
+                        ride. Return trips may have different wind conditions.
+                      </p>
+                      <label
+                        >Travel direction<select id="plannerCompass">
+                          <option value="">Not specified</option>
+                          <option value="0">North (0°)</option>
+                          <option value="45">Northeast (45°)</option>
+                          <option value="90">East (90°)</option>
+                          <option value="135">Southeast (135°)</option>
+                          <option value="180">South (180°)</option>
+                          <option value="225">Southwest (225°)</option>
+                          <option value="270">West (270°)</option>
+                          <option value="315">Northwest (315°)</option>
+                          <option value="custom">Custom angle</option>
+                        </select></label
+                      >
+                      <label id="plannerHeadingField" hidden
+                        >Exact direction (0–359°)<input
+                          id="plannerHeading"
+                          type="number"
+                          min="0"
+                          max="359"
+                          step="1"
+                          placeholder="0 = north"
+                      /></label>
+                      <div class="plannerFields">
+                        <label
+                          ><span id="plannerHeadLabel">Maximum headwind</span
+                          ><input
+                            id="plannerHeadLimit"
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="No limit" /></label
+                        ><label
+                          ><span id="plannerCrossLabel">Maximum crosswind</span
+                          ><input
+                            id="plannerCrossLimit"
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="No limit"
+                        /></label>
+                      </div>
+                    </details>
+                    <p class="plannerCaution">
+                      These are personal wind filters, not safety
+                      recommendations. Check local weather and other conditions
+                      before heading out.
+                    </p>
+                  </article>
+                </div>
+                <div class="plannerResults">
+                  <article class="widecard plannerForecast">
+                    <div class="plannerSectionHead">
+                      <div>
+                        <h3>3. Choose when to go</h3>
+                        <p id="plannerStatus" role="status">
+                          Select a location to get started.
+                        </p>
+                      </div>
+                      <button id="plannerDownload">Get forecast</button>
+                    </div>
+                    <p id="plannerForecastNotice" role="status" hidden></p>
+                    <div
+                      id="plannerLead"
+                      class="plannerLead"
+                      aria-live="polite"
+                    ></div>
+                    <div
+                      id="plannerMetrics"
+                      class="metricgrid plannerMetrics"
+                    ></div>
+                  </article>
+                  <article class="widecard" id="plannerWindowCard" hidden>
+                    <div class="plannerSectionHead">
+                      <h3>Other matching windows</h3>
+                    </div>
+                    <div id="plannerWindows" class="windowgrid"></div>
+                  </article>
+                  <article class="widecard plannerHourCard">
+                    <details id="plannerHourly" open>
+                      <summary>
+                        Hourly forecast and why each hour matches
+                      </summary>
+                      <p>
+                        All times use your selected display time zone.
+                        Neighboring hourly estimates do not guarantee continuous
+                        conditions.
+                      </p>
+                      <div class="tablewrap">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Valid time</th>
+                              <th>Wind</th>
+                              <th>Gust</th>
+                              <th>From</th>
+                              <th class="plannerDirectional" hidden>
+                                Head / tail
+                              </th>
+                              <th class="plannerDirectional" hidden>
+                                Crosswind
+                              </th>
+                              <th>Result</th>
+                              <th>Map</th>
+                            </tr>
+                          </thead>
+                          <tbody id="plannerTable"></tbody>
+                        </table>
+                      </div>
+                    </details>
+                  </article>
+                </div>
+              </div>
+            </section>
+            <section id="displayPage" class="widepage" hidden>
+              <div class="widehead" id="displaySetupHead">
+                <div>
+                  <h2>Display &amp; dashboard</h2>
+                  <p>
+                    Open a dedicated, automatically refreshed view for a monitor
+                    or LibreDisplay.
+                  </p>
+                </div>
+              </div>
+              <div id="displaySetup" class="display-setup">
+                <article class="widecard display-controls">
+                  <h3>1. Choose your display</h3>
+                  <div class="display-fields">
+                    <label
+                      >View<select id="displayKind">
+                        <option value="map">Regional live wind map</option>
+                        <option value="dashboard">Location dashboard</option>
+                      </select></label
+                    >
+                    <label>Location<select id="displayPlace"></select></label>
+                    <label
+                      >Map visualization<select id="displayMode"></select
+                    ></label>
+                    <label>Theme<select id="displayTheme"></select></label>
+                  </div>
+                  <div id="displayRegionControls">
+                    <h3>2. Frame your map</h3>
+                    <div class="display-fields">
+                      <label
+                        >Coverage<select id="displayRegion">
+                          <option value="regional">Selected region</option>
+                          <option value="country">Entire contiguous USA</option>
+                        </select></label
+                      >
+                      <label
+                        >Zoom · <output id="displayZoomValue">8×</output
+                        ><input
+                          id="displayZoom"
+                          type="range"
+                          min="1.1"
+                          max="32"
+                          step=".1"
+                          value="8"
+                      /></label>
+                      <label
+                        >Center latitude<input
+                          id="displayLat"
+                          type="number"
+                          min="24"
+                          max="50"
+                          step="0.00001"
+                      /></label>
+                      <label
+                        >Center longitude<input
+                          id="displayLon"
+                          type="number"
+                          min="-125"
+                          max="-66"
+                          step="0.00001"
+                      /></label>
+                      <label
+                        >City labels<select id="displayLabels">
+                          <option value="auto">Automatic</option>
+                          <option value="sparse">Sparse</option>
+                          <option value="detailed">Detailed</option>
+                          <option value="off">None</option>
+                        </select></label
+                      >
+                      <label
+                        >Rendering<select id="displayQuality">
+                          <option value="economy">Low power</option>
+                          <option value="auto">Balanced</option>
+                          <option value="quality">High detail</option>
+                        </select></label
+                      >
+                    </div>
+                    <div class="display-options">
+                      <label
+                        ><input id="displayMotion" type="checkbox" checked />
+                        Animate flow</label
+                      >
+                      <label
+                        ><input id="displayMarker" type="checkbox" /> Mark
+                        selected location</label
+                      >
+                      <label
+                        ><input id="displayLegend" type="checkbox" checked />
+                        Show legend</label
+                      >
+                    </div>
+                    <button id="captureDisplayArea">
+                      Use current Live Map area
+                    </button>
+                    <p class="note">
+                      Choose a place or enter a center and zoom. Use the live
+                      map to pan and zoom freely before capturing its area.
+                    </p>
+                  </div>
+                  <h3>3. Connect your display</h3>
+                  <label
+                    >Windmaps server address<input
+                      id="displayServer"
+                      type="url"
+                      placeholder="http://192.168.1.10:8766"
+                  /></label>
+                  <label>Display URL<input id="displayURL" readonly /></label>
+                  <div class="buttonrow">
+                    <button id="displayOpen" class="primary">
+                      Open display</button
+                    ><button id="displayCopy">Copy URL</button
+                    ><button id="displayForecast">Request forecast</button>
+                  </div>
+                  <p id="displayStatus" role="status"></p>
+                  <p class="note">
+                    Use the Windmaps computer's LAN IP for another device. Links
+                    may include private location coordinates.
+                  </p>
+                </article>
+                <div class="display-preview-column">
+                  <article id="displayPreviewCard" class="widecard">
+                    <div class="display-preview-head">
+                      <h3>Live preview</h3>
+                      <label
+                        >Block shape<select id="displayAspect">
+                          <option value="16 / 9">Landscape 16:9</option>
+                          <option value="4 / 3">Landscape 4:3</option>
+                          <option value="1 / 1">Square</option>
+                          <option value="3 / 4">Portrait</option>
+                        </select></label
+                      >
+                    </div>
+                    <iframe
+                      id="displayPreview"
+                      title="Live regional wind map preview"
+                      loading="lazy"
+                    ></iframe>
+                    <p class="note">
+                      Match your LibreDisplay block shape. The same center and
+                      zoom adjust to the available space.
+                    </p>
+                  </article>
+                  <article class="widecard display-access">
+                    <h3>Trusted display access</h3>
+                    <p>
+                      Allow a specific LibreDisplay web origin to embed
+                      dedicated views. Other pages remain protected.
+                    </p>
+                    <label
+                      >Trusted origins (one per line)<textarea
+                        id="displayOrigins"
+                        rows="3"
+                        placeholder="http://192.168.1.20:8080"
+                      ></textarea>
+                    </label>
+                    <button id="saveDisplayOrigins">
+                      Save trusted origins
+                    </button>
+                    <p class="note">
+                      Configure this on the Windmaps host. A blank list allows
+                      only same-origin embedding. Use a trusted LAN.
+                    </p>
+                    <p id="displayAccessStatus" role="status"></p>
+                  </article>
+                </div>
+              </div>
+              <div id="displayBoard">
+                <div class="boardhead">
+                  <div class="brand">
+                    <img src="/logo.png" width="48" height="48" alt="" />
+                    <h2>LibreWindmaps</h2>
+                  </div>
+                  <div>
+                    <strong id="boardClock"></strong>
+                    <div id="boardModel" class="note"></div>
+                  </div>
+                </div>
+                <div class="boardhero widecard">
+                  <div>
+                    <p id="boardLocation"></p>
+                    <strong id="boardWind">—</strong>
+                    <p id="boardDirection">Waiting for latest model hour</p>
+                  </div>
+                  <div class="boardgust">
+                    <span>Peak gust</span><strong id="boardGust">—</strong
+                    ><span id="boardValid"></span>
+                  </div>
+                </div>
+                <div id="boardMetrics" class="metricgrid"></div>
+                <article class="widecard">
+                  <h3>Upcoming forecast hours</h3>
+                  <div id="boardForecast" class="boardforecast"></div>
+                  <p id="boardForecastStatus"></p>
+                </article>
+                <article class="widecard">
+                  <h3>Windiest listed cities</h3>
+                  <div id="boardCities" class="boardcities"></div>
+                </article>
+                <footer class="boardfoot">
+                  NOAA HRRR · Local model cache · Model estimates, not
+                  weather-station observations. · Esc returns to controls
+                </footer>
+              </div>
+            </section>
+          </main>
+          <main id="mapworkspace">
+            <div id="mapToolbar">
+              <div id="modes" aria-label="Wind visualization"></div>
+              <div class="mapactions">
+                <div
+                  class="locationTools"
+                  role="group"
+                  aria-label="Personal locations"
+                >
+                  <button id="findMap" title="Search address, ZIP or city">
+                    Find place</button
+                  ><button id="homeMap" title="Open your home location">
+                    Set home
+                  </button>
+                </div>
+                <div class="viewTools" role="group" aria-label="Map view">
+                  <select
+                    id="mapLabelDetail"
+                    title="Control how many cities appear on the map"
+                    aria-label="City detail"
+                  >
+                    <option value="auto">Cities: Auto</option>
+                    <option value="sparse">Cities: Sparse</option>
+                    <option value="detailed">Cities: Detailed</option>
+                    <option value="off">Cities: Off</option>
+                  </select>
+                  <div class="zoomTools">
+                    <button id="zoomOut" title="Zoom out" aria-label="Zoom out">
+                      −</button
+                    ><output id="zoomLevel" aria-label="Map zoom">1×</output
+                    ><button id="zoomIn" title="Zoom in" aria-label="Zoom in">
+                      +
+                    </button>
+                  </div>
+                  <button id="resetMap" title="Fit USA">Fit USA</button
+                  ><button
+                    id="displayThisArea"
+                    title="Use this map area in LibreDisplay"
+                  >
+                    Display area</button
+                  ><button
+                    id="toggleTimeline"
+                    title="Show or hide hourly timeline"
+                    aria-expanded="false"
+                  >
+                    Hours <span aria-hidden="true">▾</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div
+              id="map"
+              aria-label="Interactive wind map. Drag to pan and wheel to zoom."
+              tabindex="0"
+            >
+              <canvas id="base"></canvas><canvas id="flow"></canvas
+              ><canvas id="marks"></canvas>
+              <div id="tip" role="status"></div>
+              <div id="pickHint" hidden>
+                Click the map to select a location
+                <button id="cancelPick">Cancel</button>
+              </div>
+              <div id="empty">
+                <strong id="emptyTitle"
+                  >Downloading the latest wind data…</strong
+                ><small id="estatus"></small>
+              </div>
+            </div>
+            <div id="timeline" hidden>
+              <div class="timelinecaption">
+                <strong id="timelineTitle">Hourly snapshots</strong
+                ><small>Bar height: national average wind</small>
+              </div>
+              <div class="timebuttons">
+                <button id="backHour" title="Previous available hour">‹</button
+                ><button id="play">Play</button
+                ><button id="forwardHour" title="Next available hour">›</button>
+              </div>
+              <select
+                id="hourJump"
+                aria-label="Jump to an available hour"
+              ></select>
+              <div
+                id="track"
+                tabindex="0"
+                role="slider"
+                aria-label="Available model hours"
+              >
+                <canvas id="trace"></canvas>
+              </div>
+              <button id="now" class="primary">Latest</button
+              ><button
+                id="hideTimeline"
+                class="quiet"
+                title="Hide timeline"
+                aria-label="Hide timeline"
+              >
+                ×
+              </button>
+            </div>
+            <footer id="mapfooter">
+              <div class="footerMain">
+                <div id="readout">
+                  <div class="readoutMetric">
+                    <span
+                      id="readTitle"
+                      class="caption"
+                      title="The snapshots in LibreWindmaps are hourly."
+                      >Model valid hour</span
+                    ><strong id="time">--:--</strong
+                    ><span id="date">Waiting for data</span>
+                  </div>
+                  <div class="readoutMetric">
+                    <span id="topl" class="caption">Top wind</span
+                    ><strong id="top">–</strong>
+                  </div>
+                  <div class="readoutMetric">
+                    <span id="avgl" class="caption">Average wind</span
+                    ><strong id="avg">–</strong
+                    ><span id="statsScope">Visible area</span>
+                  </div>
+                  <div id="homeReadout" hidden>
+                    <button id="homeReadoutButton" title="Go to home location">
+                      <span id="homeReadoutName"></span
+                      ><strong id="homeReadoutWind">–</strong
+                      ><span id="homeReadoutDetail"></span>
+                    </button>
+                  </div>
+                </div>
+                <div id="legend">
+                  <strong id="ltitle"></strong>
+                  <div id="ramp"></div>
+                  <div id="ticks"></div>
+                  <div id="barbKey" hidden>
+                    <img
+                      src="/barbs.png"
+                      alt="Wind barbs: calm circle; short feather 5 knots; long feather 10 knots; pennant 50 knots"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="footerMeta">
+                <div class="sourceMeta">
+                  <span id="run">NOAA HRRR</span><span id="freshness"></span>
+                </div>
+                <div class="attribution">
+                  US Census boundaries
+                  <a
+                    id="classicCredit"
+                    href="http://hint.fm/wind/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                    >· Inspired by Wind Map</a
+                  >
+                </div>
+                <div id="stale" role="status"></div>
+              </div>
+            </footer>
+          </main>
+        </div>
+      </div>
+    </div>
+    <dialog id="exitDialog">
+      <h2>Close LibreWindmaps?</h2>
+      <p>
+        This stops the local server and any active downloads. Your stored
+        snapshots and preferences are kept.
+      </p>
+      <div class="buttonrow">
+        <button id="cancelExit">Keep open</button
+        ><button class="danger" id="confirmExit">Close application</button>
+      </div>
+      <p id="exitStatus" role="status"></p>
+    </dialog>
+    <div id="closedScreen" hidden>
+      <img src="/logo.png" width="64" height="64" alt="" />
+      <h2>LibreWindmaps is closed</h2>
+      <p>Run LibreWindmaps.py again to reopen the map.</p>
+    </div>
+  </body>
+</html>
